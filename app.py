@@ -10,6 +10,7 @@ from config import Config
 from utils.db import get_connection
 from utils.auth import login_required, admin_required
 from utils.skills_db import get_learned_skills
+from utils.jobs_db import load_jobs_with_skills
 from features import register_all
 from modules.resume_parser.parser import extract_text_from_pdf
 from modules.skill_extractor.extractor import extract_skills
@@ -200,14 +201,7 @@ def resume_matches(resume_id):
         resume_skills = [row["skill"] for row in cur.fetchall()]
         learned = get_learned_skills(cur, session["user_id"])
 
-        cur.execute("SELECT id, title, company, description FROM jobs")
-        jobs = cur.fetchall()
-        for job in jobs:
-            cur.execute(
-                "SELECT skill FROM job_skills WHERE job_id = %s",
-                (job["id"],),
-            )
-            job["skills"] = [row["skill"] for row in cur.fetchall()]
+        jobs = load_jobs_with_skills(cur)
     finally:
         cur.close()
         conn.close()
@@ -307,14 +301,10 @@ def admin_jobs():
     conn = get_connection()
     cur = conn.cursor(dictionary=True)
     try:
-        cur.execute("SELECT id, title, company FROM jobs ORDER BY id DESC")
-        jobs = cur.fetchall()
+        jobs = load_jobs_with_skills(cur)
+        jobs.sort(key=lambda j: j["id"], reverse=True)
         for job in jobs:
-            cur.execute(
-                "SELECT skill FROM job_skills WHERE job_id = %s ORDER BY skill",
-                (job["id"],),
-            )
-            job["skills"] = [row["skill"] for row in cur.fetchall()]
+            job["skills"] = sorted(job["skills"])
     finally:
         cur.close()
         conn.close()

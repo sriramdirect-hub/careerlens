@@ -1,7 +1,9 @@
+import os
 import re
 
 from flask import flash, redirect, request, url_for
 from flask_wtf.csrf import CSRFError, CSRFProtect, generate_csrf
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 # Matches every <form ... method="post" ...> tag in a page
 FORM_RE = re.compile(r'(<form\b[^>]*\bmethod\s*=\s*["\']post["\'][^>]*>)', re.IGNORECASE)
@@ -12,6 +14,12 @@ def register(app):
     app.config.setdefault("WTF_CSRF_TIME_LIMIT", 8 * 60 * 60)
     app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
     app.config.setdefault("SESSION_COOKIE_HTTPONLY", True)
+
+    # On a real website (set PRODUCTION=true): trust the host's HTTPS proxy and
+    # only send the login cookie over HTTPS.
+    if os.getenv("PRODUCTION", "").strip().lower() in ("1", "true", "yes"):
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+        app.config["SESSION_COOKIE_SECURE"] = True
 
     CSRFProtect(app)  # rejects every POST that has no valid token
 

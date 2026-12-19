@@ -5,16 +5,33 @@ load_dotenv()
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 
+
+def _flag(name):
+    return os.getenv(name, "").strip().lower() in ("1", "true", "yes")
+
+
+_db_config = {
+    "host": os.getenv("DB_HOST", "localhost"),
+    "port": int(os.getenv("DB_PORT", 3306)),
+    "user": os.getenv("DB_USER", "root"),
+    "password": os.getenv("DB_PASSWORD", ""),
+    "database": os.getenv("DB_NAME", "careerlens"),
+}
+
+# Cloud databases such as TiDB Cloud need an encrypted connection.
+# Set DB_SSL=true to turn it on (leave it off on your own computer).
+if _flag("DB_SSL"):
+    _db_config.update({
+        "ssl_verify_cert": True,
+        "ssl_verify_identity": True,
+        "ssl_ca": os.getenv("DB_SSL_CA", "/etc/ssl/certs/ca-certificates.crt"),
+        "use_pure": True,
+    })
+
+
 class Config:
     SECRET_KEY = os.getenv("SECRET_KEY", "dev-key")
     UPLOAD_FOLDER = os.path.join(BASE_DIR, "static", "uploads")
     MAX_CONTENT_LENGTH = 5 * 1024 * 1024  # 5 MB
     ALLOWED_EXTENSIONS = {"pdf"}
-
-    DB_CONFIG = {
-        "host": os.getenv("DB_HOST", "localhost"),
-        "port": int(os.getenv("DB_PORT", 3306)),
-        "user": os.getenv("DB_USER", "root"),
-        "password": os.getenv("DB_PASSWORD", ""),
-        "database": os.getenv("DB_NAME", "careerlens"),
-    }
+    DB_CONFIG = _db_config
