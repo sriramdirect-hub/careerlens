@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Career roadmaps</h2>
+<p class="muted">Pick a role to see which skills to learn, in order. Progress uses the skills from your resumes and the skills you marked as learned.</p>
+
+<div class="role-grid">
+  {% for role in roles %}
+  <div class="card">
+    <h3>{{ role.title }}</h3>
+    <p class="muted">{{ role.description }}</p>
+    <div class="bar">
+      <div class="bar-fill {% if role.percent >= 70 %}{% elif role.percent >= 40 %}mid{% else %}low{% endif %}"
+           style="width: {{ role.percent }}%"></div>
+    </div>
+    <p class="muted">{{ role.done }} of {{ role.total }} skills &middot; {{ role.percent }}%</p>
+    <a class="btn btn-small" href="{{ url_for('roadmap_detail', slug=role.slug) }}">View roadmap</a>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

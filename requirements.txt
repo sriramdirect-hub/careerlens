@@ -1,0 +1,10 @@
+Flask
+Werkzeug
+Flask-WTF
+mysql-connector-python
+PyPDF2
+scikit-learn
+spacy
+python-dotenv
+reportlab
+gunicorn

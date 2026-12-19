@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Job matches</h2>
+<p class="muted">Resume: {{ resume.filename.split('_', 1)[-1] }}</p>
+{% if learned %}
+<p class="muted">&#9733; = a skill you marked as learned</p>
+{% endif %}
+
+{% if results %}
+<div class="card">
+  <h3>Match overview</h3>
+  <p class="muted">Your top {{ [results | length, 8] | min }} job matches.</p>
+  <div class="chart-box"><canvas id="matchChart"></canvas></div>
+</div>
+{% endif %}
+
+{% if recommendations %}
+<div class="card">
+  <h3>Skill gap</h3>
+  <p class="muted">How many jobs need each of your top missing skills.</p>
+  <div class="chart-box chart-small"><canvas id="gapChart"></canvas></div>
+</div>
+{% endif %}
+
+{% if recommendations %}
+<div class="card">
+  <h3>Skills to learn next</h3>
+  <p class="muted">Learning these skills would improve your match for the most jobs.</p>
+  <ul class="resume-list">
+    {% for rec in recommendations %}
+    <li>
+      <span>
+        <strong>{{ rec.skill }}</strong><br>
+        <span class="muted">Helps with: {{ rec.jobs | join(", ") }}</span><br>
+        <a href="{{ rec.video }}" target="_blank" rel="noopener">Watch tutorials</a> &middot;
+        <a href="{{ rec.course }}" target="_blank" rel="noopener">Find free courses</a>
+      </span>
+      <div class="rec-actions">
+        <span class="tag">{{ rec.count }} job{{ 's' if rec.count != 1 else '' }}</span>
+        <form class="inline-form" method="post" action="{{ url_for('mark_learned') }}">
+          <input type="hidden" name="skill" value="{{ rec.skill }}">
+          <button type="submit" class="btn btn-small">I learned this</button>
+        </form>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+{% for r in results %}
+<div class="card">
+  <div class="job-header">
+    <div>
+      <h3>{{ r.title }}</h3>
+      <span class="muted">{{ r.company }}</span>
+    </div>
+    <div class="percent">{{ r.percent }}%</div>
+  </div>
+
+  <div class="bar">
+    <div class="bar-fill {% if r.percent >= 70 %}{% elif r.percent >= 40 %}mid{% else %}low{% endif %}"
+         style="width: {{ r.percent }}%"></div>
+  </div>
+  <p class="muted">Skills match: {{ r.skill_percent }}% &middot; Resume text similarity: {{ r.similarity_percent }}%</p>
+
+  <div class="section-label">Skills you have</div>
+  <div class="tags">
+    {% for s in r.matched %}<span class="tag good">{{ s }}{% if s in learned %} &#9733;{% endif %}</span>
+    {% else %}<span class="muted">None of the required skills yet</span>{% endfor %}
+  </div>
+
+  <div class="section-label">Skills to learn</div>
+  <div class="tags">
+    {% for s in r.missing %}<span class="tag bad">{{ s }}</span>
+    {% else %}<span class="muted">Nothing. You match every skill!</span>{% endfor %}
+  </div>
+</div>
+{% else %}
+<div class="card"><p class="muted">No jobs found.</p></div>
+{% endfor %}
+
+<a class="btn btn-outline" href="{{ url_for('resume_detail', resume_id=resume.id) }}">Back to skills</a>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+  const jobLabels = {{ results[:8] | map(attribute='title') | list | tojson }};
+  const jobData = {{ results[:8] | map(attribute='percent') | list | tojson }};
+  const gapLabels = {{ recommendations | map(attribute='skill') | list | tojson }};
+  const gapData = {{ recommendations | map(attribute='count') | list | tojson }};
+
+  const matchCanvas = document.getElementById("matchChart");
+  if (matchCanvas && window.Chart) {
+    new Chart(matchCanvas, {
+      type: "bar",
+      data: {
+        labels: jobLabels,
+        datasets: [{
+          label: "Match %",
+          data: jobData,
+          backgroundColor: jobData.map(p => p >= 70 ? "#16a34a" : (p >= 40 ? "#f59e0b" : "#dc2626")),
+          borderRadius: 6
+        }]
+      },
+      options: {
+        indexAxis: "y",
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { x: { min: 0, max: 100, title: { display: true, text: "Match %" } } }
+      }
+    });
+  }
+
+  const gapCanvas = document.getElementById("gapChart");
+  if (gapCanvas && window.Chart) {
+    new Chart(gapCanvas, {
+      type: "bar",
+      data: {
+        labels: gapLabels,
+        datasets: [{
+          label: "Jobs that need it",
+          data: gapData,
+          backgroundColor: "#4f46e5",
+          borderRadius: 6
+        }]
+      },
+      options: {
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, ticks: { precision: 0 }, title: { display: true, text: "Jobs" } } }
+      }
+    });
+  }
+</script>
+{% endblock %}

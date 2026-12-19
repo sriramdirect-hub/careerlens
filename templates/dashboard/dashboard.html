@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Welcome, {{ session.name }}</h2>
+  <p class="muted">Upload a resume to find your skills and matching jobs.</p>
+  <a class="btn" href="{{ url_for('upload_resume') }}">Upload a resume</a>
+</div>
+
+<div class="card">
+  <h3>Your resumes</h3>
+  <ul class="resume-list">
+    {% for r in resumes %}
+    <li>
+      <div>
+        <a href="{{ url_for('resume_detail', resume_id=r.id) }}">{{ r.filename.split('_', 1)[-1] }}</a><br>
+        <span class="muted">{{ r.uploaded_at.strftime('%d %b %Y, %H:%M') }}</span>
+      </div>
+      <form class="inline-form" method="post"
+            action="{{ url_for('delete_resume', resume_id=r.id) }}"
+            onsubmit="return confirm('Delete this resume? This cannot be undone.');">
+        <button type="submit" class="btn btn-danger btn-small">Delete</button>
+      </form>
+    </li>
+    {% else %}
+    <li class="muted">No resumes yet. Upload your first one above.</li>
+    {% endfor %}
+  </ul>
+</div>
+
+<div class="card">
+  <h3>Skills you've learned</h3>
+  <p class="muted">Skills you mark as learned are added to every job match.</p>
+  {% if learned %}
+  <div class="tags">
+    {% for s in learned %}
+    <form class="inline-form" method="post" action="{{ url_for('remove_learned') }}">
+      <input type="hidden" name="skill" value="{{ s }}">
+      <span class="tag good">{{ s }}<button type="submit" class="tag-x" title="Remove">&times;</button></span>
+    </form>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="muted">None yet. Open a resume's job matches and click "I learned this" on a skill.</p>
+  {% endif %}
+</div>
+{% endblock %}

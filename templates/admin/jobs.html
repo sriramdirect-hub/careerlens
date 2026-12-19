@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Add a new job</h2>
+  <form method="post" action="{{ url_for('admin_add_job') }}">
+    <label>Job title</label>
+    <input type="text" name="title" placeholder="e.g. Cloud Support Engineer" required>
+
+    <label>Company</label>
+    <input type="text" name="company" placeholder="e.g. NimbusTech">
+
+    <label>Description</label>
+    <textarea name="description" rows="3" placeholder="What does this role do?"></textarea>
+
+    <label>Required skills (choose at least one)</label>
+    <div class="check-grid">
+      {% for s in all_skills %}
+      <label class="check"><input type="checkbox" name="skills" value="{{ s }}"> {{ s }}</label>
+      {% endfor %}
+    </div>
+
+    <button type="submit" class="btn">Add job</button>
+  </form>
+</div>
+
+<div class="card">
+  <h3>Existing jobs ({{ jobs | length }})</h3>
+  <ul class="resume-list">
+    {% for job in jobs %}
+    <li>
+      <div>
+        <strong>{{ job.title }}</strong> <span class="muted">at {{ job.company }}</span>
+        <div class="tags" style="margin-top:6px;">
+          {% for s in job.skills %}<span class="tag">{{ s }}</span>{% endfor %}
+        </div>
+      </div>
+      <form class="inline-form" method="post"
+            action="{{ url_for('admin_delete_job', job_id=job.id) }}"
+            onsubmit="return confirm('Delete this job?');">
+        <button type="submit" class="btn btn-danger btn-small">Delete</button>
+      </form>
+    </li>
+    {% else %}
+    <li class="muted">No jobs yet.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

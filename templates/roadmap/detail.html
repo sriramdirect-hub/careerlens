@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>{{ role.title }} roadmap</h2>
+  <p class="muted">{{ role.description }}</p>
+  <div class="job-header">
+    <span class="muted">{{ done }} of {{ total }} skills done</span>
+    <div class="percent">{{ percent }}%</div>
+  </div>
+  <div class="bar">
+    <div class="bar-fill {% if percent >= 70 %}{% elif percent >= 40 %}mid{% else %}low{% endif %}"
+         style="width: {{ percent }}%"></div>
+  </div>
+</div>
+
+<div class="card">
+  <ul class="steps">
+    {% for step in steps %}
+    <li class="step {% if step.done %}done{% elif step.next %}next{% endif %}">
+      <div>
+        <span class="step-num">{% if step.done %}&#10003;{% else %}{{ step.number }}{% endif %}</span>
+        <strong class="step-name">{{ step.skill }}</strong>
+        {% if step.next %}<span class="tag">Learn this next</span>{% endif %}
+        {% if not step.done %}
+        <div class="step-links">
+          <a href="{{ step.video }}" target="_blank" rel="noopener">Watch tutorials</a> &middot;
+          <a href="{{ step.course }}" target="_blank" rel="noopener">Find free courses</a>
+        </div>
+        {% endif %}
+      </div>
+      {% if step.done %}
+        <span class="muted">Done</span>
+      {% else %}
+        <form class="inline-form" method="post" action="{{ url_for('mark_learned') }}">
+          <input type="hidden" name="skill" value="{{ step.skill }}">
+          <button type="submit" class="btn btn-small">I learned this</button>
+        </form>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+
+<a class="btn btn-outline" href="{{ url_for('roadmap_index') }}">All roadmaps</a>
+{% endblock %}

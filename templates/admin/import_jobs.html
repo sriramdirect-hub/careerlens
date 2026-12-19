@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Import jobs from a CSV file</h2>
+  <p class="muted">Upload a CSV with the columns <strong>title</strong>, <strong>skills</strong>, and optionally <strong>company</strong> and <strong>description</strong>. Separate skills with semicolons, for example <code>Python; SQL; Git</code>. Skills we don't know are ignored.</p>
+  <p><a href="{{ url_for('admin_sample_csv') }}">Download a sample CSV</a></p>
+  <form method="post" enctype="multipart/form-data">
+    <input type="file" name="csv_file" accept=".csv" required>
+    <button type="submit" class="btn">Import jobs</button>
+  </form>
+</div>
+
+{% if report %}
+<div class="card">
+  <h3>Import result</h3>
+  <p><strong>{{ report.imported }}</strong> job{{ 's' if report.imported != 1 else '' }} imported,
+     <strong>{{ report.skipped_count }}</strong> skipped.</p>
+  {% if report.truncated %}<p class="muted">Only the first 500 rows were read.</p>{% endif %}
+  {% if report.skipped %}
+  <ul class="check-list">
+    {% for line, reason in report.skipped %}
+    <li class="warn">Row {{ line }}: <span class="muted">{{ reason }}</span></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  <a class="btn btn-outline" href="{{ url_for('admin_jobs') }}">See all jobs</a>
+</div>
+{% endif %}
+{% endblock %}

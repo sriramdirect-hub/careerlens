@@ -1,0 +1,15 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# Secrets: never upload these
+.env
+
+# Uploaded resumes
+static/uploads/
+
+# Editor and system files
+.vscode/
+.DS_Store
+Thumbs.db

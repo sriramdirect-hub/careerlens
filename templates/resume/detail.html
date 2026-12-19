@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>{{ resume.filename.split('_', 1)[-1] }}</h2>
+  <p class="muted">Uploaded {{ resume.uploaded_at.strftime('%d %b %Y, %H:%M') }}</p>
+
+  <h3>Skills found</h3>
+  {% if skills %}
+    <div class="tags">
+      {% for s in skills %}<span class="tag">{{ s }}</span>{% endfor %}
+    </div>
+  {% else %}
+    <p class="muted">No skills detected. The PDF may be a scanned image, or the skills may not be in our list yet.</p>
+  {% endif %}
+
+  <div class="actions">
+    {% if skills %}
+      <a class="btn" href="{{ url_for('resume_matches', resume_id=resume.id) }}">See matching jobs</a>
+    {% endif %}
+    <a class="btn" href="{{ url_for('check_job', resume_id=resume.id) }}">Check a job posting</a>
+    <a class="btn" href="{{ url_for('resume_report', resume_id=resume.id) }}">Download PDF report</a>
+    <a class="btn btn-outline" href="{{ url_for('dashboard') }}">Back to dashboard</a>
+    <form class="inline-form" method="post"
+          action="{{ url_for('delete_resume', resume_id=resume.id) }}"
+          onsubmit="return confirm('Delete this resume? This cannot be undone.');">
+      <button type="submit" class="btn btn-danger">Delete</button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="job-header">
+    <div>
+      <h3>Resume score</h3>
+      <span class="muted">How complete and recruiter-friendly your resume looks</span>
+    </div>
+    <div class="percent">{{ feedback.score }}/100</div>
+  </div>
+  <div class="bar">
+    <div class="bar-fill {% if feedback.score >= 80 %}{% elif feedback.score >= 50 %}mid{% else %}low{% endif %}"
+         style="width: {{ feedback.score }}%"></div>
+  </div>
+
+  <ul class="check-list">
+    {% for c in feedback.checks %}
+      {% if c.ok %}
+        <li class="ok">&#10003; {{ c.label }}</li>
+      {% else %}
+        <li class="warn">&#33; {{ c.label }}: <span class="muted">{{ c.tip }}</span></li>
+      {% endif %}
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}
