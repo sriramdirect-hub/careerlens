@@ -13,3 +13,6 @@ static/uploads/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Test files
+.pytest_cache/

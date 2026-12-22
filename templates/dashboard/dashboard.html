@@ -1,46 +1,112 @@
 {% extends "base.html" %}
+{% from "_macros.html" import ring %}
+{% block page_class %}wide{% endblock %}
 {% block content %}
-<div class="card">
-  <h2>Welcome, {{ session.name }}</h2>
-  <p class="muted">Upload a resume to find your skills and matching jobs.</p>
-  <a class="btn" href="{{ url_for('upload_resume') }}">Upload a resume</a>
-</div>
+{% set s = dashboard_summary() %}
 
 <div class="card">
-  <h3>Your resumes</h3>
-  <ul class="resume-list">
-    {% for r in resumes %}
-    <li>
-      <div>
-        <a href="{{ url_for('resume_detail', resume_id=r.id) }}">{{ r.filename.split('_', 1)[-1] }}</a><br>
-        <span class="muted">{{ r.uploaded_at.strftime('%d %b %Y, %H:%M') }}</span>
-      </div>
-      <form class="inline-form" method="post"
-            action="{{ url_for('delete_resume', resume_id=r.id) }}"
-            onsubmit="return confirm('Delete this resume? This cannot be undone.');">
-        <button type="submit" class="btn btn-danger btn-small">Delete</button>
-      </form>
-    </li>
-    {% else %}
-    <li class="muted">No resumes yet. Upload your first one above.</li>
-    {% endfor %}
-  </ul>
-</div>
-
-<div class="card">
-  <h3>Skills you've learned</h3>
-  <p class="muted">Skills you mark as learned are added to every job match.</p>
-  {% if learned %}
-  <div class="tags">
-    {% for s in learned %}
-    <form class="inline-form" method="post" action="{{ url_for('remove_learned') }}">
-      <input type="hidden" name="skill" value="{{ s }}">
-      <span class="tag good">{{ s }}<button type="submit" class="tag-x" title="Remove">&times;</button></span>
-    </form>
-    {% endfor %}
+  <h2>Welcome back, {{ session.name }}</h2>
+  <p class="muted">Here is where you stand today.</p>
+  <div class="actions">
+    <a class="btn" href="{{ url_for('upload_resume') }}">Upload a resume</a>
+    {% if s.has_resume %}
+    <a class="btn btn-outline" href="{{ url_for('resume_matches', resume_id=s.resume_id) }}">See my job matches</a>
+    <a class="btn btn-outline" href="{{ url_for('check_job', resume_id=s.resume_id) }}">Check a job posting</a>
+    {% endif %}
   </div>
-  {% else %}
-  <p class="muted">None yet. Open a resume's job matches and click "I learned this" on a skill.</p>
-  {% endif %}
+</div>
+
+{% if s.has_resume %}
+<div class="stat-grid">
+  <div class="card stat-card">
+    <div class="stat-label">Resume score</div>
+    <div class="stat-main">
+      {{ ring(s.score, "md", text=s.score, sub="/100") }}
+      <div class="muted">{{ s.resume_name }}</div>
+    </div>
+  </div>
+
+  <div class="card stat-card">
+    <div class="stat-label">Best job match</div>
+    {% if s.best %}
+    <div class="stat-main">
+      {{ ring(s.best.percent, "md") }}
+      <div>
+        <strong>{{ s.best.title }}</strong>
+        <div class="muted">{{ s.best.company }}</div>
+      </div>
+    </div>
+    {% else %}
+    <div class="muted">No jobs yet.</div>
+    {% endif %}
+  </div>
+
+  <div class="card stat-card">
+    <div class="stat-label">Skills</div>
+    <div class="stat-main">
+      <div class="big-number">{{ s.skill_count }}</div>
+      <div class="muted">found in your latest resume<br>+ {{ s.learned_count }} marked as learned</div>
+    </div>
+  </div>
+
+  <div class="card stat-card">
+    <div class="stat-label">Your next step</div>
+    {% if s.next_step %}
+    <div>
+      <strong>Learn {{ s.next_step.skill }}</strong>
+      <div class="muted">for the {{ s.next_step.role }} roadmap ({{ s.next_step.percent }}% done)</div>
+    </div>
+    <a class="btn btn-small" style="align-self: flex-start;" href="{{ url_for('roadmap_detail', slug=s.next_step.slug) }}">Open roadmap</a>
+    {% else %}
+    <div class="muted">You have finished every roadmap. Impressive!</div>
+    {% endif %}
+  </div>
+</div>
+{% else %}
+<div class="card">
+  <h3>Get started</h3>
+  <p class="muted">Upload a PDF resume and CareerLens will find your skills, score your resume and match you with jobs.</p>
+  <a class="btn" href="{{ url_for('upload_resume') }}">Upload my first resume</a>
+</div>
+{% endif %}
+
+<div class="two-col">
+  <div class="card">
+    <h3>Your resumes</h3>
+    <ul class="resume-list">
+      {% for r in resumes %}
+      <li>
+        <div>
+          <a href="{{ url_for('resume_detail', resume_id=r.id) }}">{{ r.filename.split('_', 1)[-1] }}</a><br>
+          <span class="muted">{{ r.uploaded_at.strftime('%d %b %Y, %H:%M') }}</span>
+        </div>
+        <form class="inline-form" method="post"
+              action="{{ url_for('delete_resume', resume_id=r.id) }}"
+              onsubmit="return confirm('Delete this resume? This cannot be undone.');">
+          <button type="submit" class="btn btn-danger btn-small">Delete</button>
+        </form>
+      </li>
+      {% else %}
+      <li class="muted">No resumes yet. Upload your first one above.</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Skills you've learned</h3>
+    <p class="muted">Skills you mark as learned are added to every job match.</p>
+    {% if learned %}
+    <div class="tags">
+      {% for sk in learned %}
+      <form class="inline-form" method="post" action="{{ url_for('remove_learned') }}">
+        <input type="hidden" name="skill" value="{{ sk }}">
+        <span class="tag good">{{ sk }}<button type="submit" class="tag-x" title="Remove">&times;</button></span>
+      </form>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="muted">None yet. Open a resume's job matches and click "I learned this" on a skill.</p>
+    {% endif %}
+  </div>
 </div>
 {% endblock %}

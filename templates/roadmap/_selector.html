@@ -1,0 +1,19 @@
+<form class="card selector" method="get" action="{{ request.path }}">
+  <label for="resume">Resume</label>
+  {% if resumes %}
+  <select name="resume" id="resume" onchange="this.form.submit()">
+    {% for r in resumes %}
+    <option value="{{ r.id }}" {% if r.id == selected_id %}selected{% endif %}>{{ r.filename.split('_', 1)[-1] }} ({{ r.uploaded_at.strftime('%d %b %Y') }})</option>
+    {% endfor %}
+  </select>
+  {% else %}
+  <span class="muted">No resumes yet. <a href="{{ url_for('upload_resume') }}">Upload one</a></span>
+  {% endif %}
+
+  <label class="check-inline">
+    <input type="hidden" name="learned" value="0">
+    <input type="checkbox" name="learned" value="1" {% if include_learned %}checked{% endif %} onchange="this.form.submit()">
+    Include skills I marked as learned ({{ learned_count }})
+  </label>
+  <noscript><button type="submit" class="btn btn-small">Apply</button></noscript>
+</form>

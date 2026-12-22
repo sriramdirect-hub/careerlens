@@ -1,26 +1,78 @@
 {% extends "base.html" %}
+{% from "_macros.html" import ring %}
+{% block page_class %}wide{% endblock %}
 {% block content %}
 <h2>Job matches</h2>
-<p class="muted">Resume: {{ resume.filename.split('_', 1)[-1] }}</p>
-{% if learned %}
-<p class="muted">&#9733; = a skill you marked as learned</p>
-{% endif %}
+<p class="muted">Resume: {{ resume.filename.split('_', 1)[-1] }}{% if learned %} &middot; &#9733; = a skill you marked as learned{% endif %}</p>
 
 {% if results %}
-<div class="card">
-  <h3>Match overview</h3>
-  <p class="muted">Your top {{ [results | length, 8] | min }} job matches.</p>
-  <div class="chart-box"><canvas id="matchChart"></canvas></div>
+<div class="card toolbar">
+  <input type="search" id="jobSearch" placeholder="Search by job title or company" aria-label="Search jobs">
+  <select id="jobSort" aria-label="Sort jobs">
+    <option value="match">Best match first</option>
+    <option value="skills">Highest skills match</option>
+    <option value="title">Job title A to Z</option>
+    <option value="company">Company A to Z</option>
+  </select>
+  <div class="chips" id="jobFilters">
+    <button type="button" class="chip active" data-filter="all">All</button>
+    <button type="button" class="chip" data-filter="strong">Strong 70%+</button>
+    <button type="button" class="chip" data-filter="fair">Fair 40-69%</button>
+    <button type="button" class="chip" data-filter="low">Low</button>
+    <button type="button" class="chip" data-filter="full">All skills matched</button>
+  </div>
+  <span class="muted result-count" id="jobCount"></span>
 </div>
+
+<div class="job-grid" id="jobGrid">
+  {% for r in results %}
+  <div class="card job-card" data-title="{{ r.title | lower }}" data-company="{{ (r.company or '') | lower }}" data-percent="{{ r.percent }}" data-skills="{{ r.skill_percent }}">
+    <div class="job-top">
+      {{ ring(r.percent, "md") }}
+      <div class="job-title">
+        <h3>{{ r.title }}</h3>
+        <span class="muted">{{ r.company }}</span>
+      </div>
+    </div>
+    <p class="muted job-stats">Skills {{ r.skill_percent }}% &middot; Text similarity {{ r.similarity_percent }}%</p>
+
+    <div class="section-label">Skills you have</div>
+    <div class="tags">
+      {% for s in r.matched %}<span class="tag good">{{ s }}{% if s in learned %} &#9733;{% endif %}</span>
+      {% else %}<span class="muted">None yet</span>{% endfor %}
+    </div>
+
+    <div class="section-label">Skills to learn</div>
+    <div class="tags">
+      {% for s in r.missing %}<span class="tag bad">{{ s }}</span>
+      {% else %}<span class="muted">Nothing. You match every skill!</span>{% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+<div class="card empty-note" id="jobEmpty" hidden>
+  <p class="muted">No jobs match your search or filter. Try something different.</p>
+</div>
+{% else %}
+<div class="card"><p class="muted">No jobs found.</p></div>
 {% endif %}
 
-{% if recommendations %}
-<div class="card">
-  <h3>Skill gap</h3>
-  <p class="muted">How many jobs need each of your top missing skills.</p>
-  <div class="chart-box chart-small"><canvas id="gapChart"></canvas></div>
+<div class="chart-row" style="margin-top: 20px;">
+  {% if results %}
+  <div class="card">
+    <h3>Match overview</h3>
+    <p class="muted">How your resume ranks across all {{ results | length }} jobs.</p>
+    <div class="chart-box"><canvas id="matchChart"></canvas></div>
+  </div>
+  {% endif %}
+  {% if recommendations %}
+  <div class="card">
+    <h3>Skill gap</h3>
+    <p class="muted">The skills you are missing most often, by number of jobs.</p>
+    <div class="chart-box"><canvas id="gapChart"></canvas></div>
+  </div>
+  {% endif %}
 </div>
-{% endif %}
 
 {% if recommendations %}
 <div class="card">
@@ -48,88 +100,143 @@
 </div>
 {% endif %}
 
-{% for r in results %}
-<div class="card">
-  <div class="job-header">
-    <div>
-      <h3>{{ r.title }}</h3>
-      <span class="muted">{{ r.company }}</span>
-    </div>
-    <div class="percent">{{ r.percent }}%</div>
-  </div>
-
-  <div class="bar">
-    <div class="bar-fill {% if r.percent >= 70 %}{% elif r.percent >= 40 %}mid{% else %}low{% endif %}"
-         style="width: {{ r.percent }}%"></div>
-  </div>
-  <p class="muted">Skills match: {{ r.skill_percent }}% &middot; Resume text similarity: {{ r.similarity_percent }}%</p>
-
-  <div class="section-label">Skills you have</div>
-  <div class="tags">
-    {% for s in r.matched %}<span class="tag good">{{ s }}{% if s in learned %} &#9733;{% endif %}</span>
-    {% else %}<span class="muted">None of the required skills yet</span>{% endfor %}
-  </div>
-
-  <div class="section-label">Skills to learn</div>
-  <div class="tags">
-    {% for s in r.missing %}<span class="tag bad">{{ s }}</span>
-    {% else %}<span class="muted">Nothing. You match every skill!</span>{% endfor %}
-  </div>
-</div>
-{% else %}
-<div class="card"><p class="muted">No jobs found.</p></div>
-{% endfor %}
-
 <a class="btn btn-outline" href="{{ url_for('resume_detail', resume_id=resume.id) }}">Back to skills</a>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <script>
-  const jobLabels = {{ results[:8] | map(attribute='title') | list | tojson }};
-  const jobData = {{ results[:8] | map(attribute='percent') | list | tojson }};
+  const allPercents = {{ results | map(attribute='percent') | list | tojson }};
   const gapLabels = {{ recommendations | map(attribute='skill') | list | tojson }};
   const gapData = {{ recommendations | map(attribute='count') | list | tojson }};
 
-  const matchCanvas = document.getElementById("matchChart");
-  if (matchCanvas && window.Chart) {
-    new Chart(matchCanvas, {
-      type: "bar",
-      data: {
-        labels: jobLabels,
-        datasets: [{
-          label: "Match %",
-          data: jobData,
-          backgroundColor: jobData.map(p => p >= 70 ? "#16a34a" : (p >= 40 ? "#f59e0b" : "#dc2626")),
-          borderRadius: 6
-        }]
-      },
-      options: {
-        indexAxis: "y",
-        maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
-        scales: { x: { min: 0, max: 100, title: { display: true, text: "Match %" } } }
-      }
-    });
+  function cssVar(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   }
 
-  const gapCanvas = document.getElementById("gapChart");
-  if (gapCanvas && window.Chart) {
-    new Chart(gapCanvas, {
-      type: "bar",
-      data: {
-        labels: gapLabels,
-        datasets: [{
-          label: "Jobs that need it",
-          data: gapData,
-          backgroundColor: "#4f46e5",
-          borderRadius: 6
-        }]
-      },
-      options: {
-        maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
-        scales: { y: { beginAtZero: true, ticks: { precision: 0 }, title: { display: true, text: "Jobs" } } }
+  // Writes a big number and a small caption in the middle of a doughnut
+  function centerText(big, small) {
+    return {
+      id: "centerText",
+      afterDraw(chart) {
+        const area = chart.chartArea;
+        const x = (area.left + area.right) / 2;
+        const y = (area.top + area.bottom) / 2;
+        const ctx = chart.ctx;
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = cssVar("--text");
+        ctx.font = "700 24px 'Segoe UI', Arial, sans-serif";
+        ctx.fillText(big, x, y - 8);
+        ctx.fillStyle = cssVar("--muted");
+        ctx.font = "12px 'Segoe UI', Arial, sans-serif";
+        ctx.fillText(small, x, y + 14);
+        ctx.restore();
       }
-    });
+    };
   }
+
+  let charts = [];
+
+  function drawCharts() {
+    if (!window.Chart) return;
+    charts.forEach(c => c.destroy());
+    charts = [];
+
+    Chart.defaults.font.size = 11;
+    Chart.defaults.color = cssVar("--muted");
+    const gap = cssVar("--card-solid");
+    const legend = { position: "right", labels: { usePointStyle: true, boxWidth: 8, padding: 12 } };
+
+    const matchCanvas = document.getElementById("matchChart");
+    if (matchCanvas) {
+      const strong = allPercents.filter(p => p >= 70).length;
+      const fair = allPercents.filter(p => p >= 40 && p < 70).length;
+      const low = allPercents.filter(p => p < 40).length;
+      charts.push(new Chart(matchCanvas, {
+        type: "doughnut",
+        data: {
+          labels: ["Strong (70%+)", "Fair (40-69%)", "Low (under 40%)"],
+          datasets: [{ data: [strong, fair, low], backgroundColor: ["#22c55e", "#f59e0b", "#ef4444"], borderColor: gap, borderWidth: 3 }]
+        },
+        options: { cutout: "68%", maintainAspectRatio: false, plugins: { legend: legend } },
+        plugins: [centerText(String(allPercents.length), "jobs")]
+      }));
+    }
+
+    const gapCanvas = document.getElementById("gapChart");
+    if (gapCanvas) {
+      charts.push(new Chart(gapCanvas, {
+        type: "doughnut",
+        data: {
+          labels: gapLabels,
+          datasets: [{ data: gapData, backgroundColor: ["#3b82f6", "#14b8a6", "#8b5cf6", "#f59e0b", "#f472b6"], borderColor: gap, borderWidth: 3 }]
+        },
+        options: {
+          cutout: "68%",
+          maintainAspectRatio: false,
+          plugins: {
+            legend: legend,
+            tooltip: { callbacks: { label: c => " " + c.label + ": needed by " + c.parsed + " job" + (c.parsed === 1 ? "" : "s") } }
+          }
+        },
+        plugins: [centerText(String(gapLabels.length), "top gaps")]
+      }));
+    }
+  }
+
+  drawCharts();
+  document.addEventListener("themechange", drawCharts);
+
+  // ---- Search, sort and filter the job cards ----
+  (function () {
+    const grid = document.getElementById("jobGrid");
+    if (!grid) return;
+    const cards = Array.from(grid.children);
+    const search = document.getElementById("jobSearch");
+    const sort = document.getElementById("jobSort");
+    const count = document.getElementById("jobCount");
+    const empty = document.getElementById("jobEmpty");
+    const chips = Array.from(document.querySelectorAll("#jobFilters .chip"));
+    let filter = "all";
+
+    function passes(card) {
+      const pct = Number(card.dataset.percent);
+      const q = search.value.trim().toLowerCase();
+      if (q && !(card.dataset.title + " " + card.dataset.company).includes(q)) return false;
+      if (filter === "strong") return pct >= 70;
+      if (filter === "fair") return pct >= 40 && pct < 70;
+      if (filter === "low") return pct < 40;
+      if (filter === "full") return Number(card.dataset.skills) === 100;
+      return true;
+    }
+
+    function compare(a, b) {
+      if (sort.value === "title") return a.dataset.title.localeCompare(b.dataset.title);
+      if (sort.value === "company") return a.dataset.company.localeCompare(b.dataset.company);
+      if (sort.value === "skills") return Number(b.dataset.skills) - Number(a.dataset.skills) || Number(b.dataset.percent) - Number(a.dataset.percent);
+      return Number(b.dataset.percent) - Number(a.dataset.percent);
+    }
+
+    function apply() {
+      let shown = 0;
+      cards.sort(compare).forEach(card => {
+        const ok = passes(card);
+        card.hidden = !ok;
+        if (ok) shown += 1;
+        grid.appendChild(card);
+      });
+      count.textContent = "Showing " + shown + " of " + cards.length + " jobs";
+      empty.hidden = shown !== 0;
+    }
+
+    search.addEventListener("input", apply);
+    sort.addEventListener("change", apply);
+    chips.forEach(chip => chip.addEventListener("click", () => {
+      filter = chip.dataset.filter;
+      chips.forEach(c => c.classList.toggle("active", c === chip));
+      apply();
+    }));
+    apply();
+  })();
 </script>
 {% endblock %}

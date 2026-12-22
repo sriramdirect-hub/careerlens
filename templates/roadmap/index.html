@@ -1,19 +1,23 @@
 {% extends "base.html" %}
+{% from "_macros.html" import ring %}
 {% block content %}
 <h2>Career roadmaps</h2>
-<p class="muted">Pick a role to see which skills to learn, in order. Progress uses the skills from your resumes and the skills you marked as learned.</p>
+<p class="muted">Pick a resume to see how close it is to each role. Progress uses the skills found in the selected resume{% if include_learned %} plus the skills you marked as learned{% endif %}.</p>
+
+{% include "roadmap/_selector.html" %}
 
 <div class="role-grid">
   {% for role in roles %}
-  <div class="card">
-    <h3>{{ role.title }}</h3>
-    <p class="muted">{{ role.description }}</p>
-    <div class="bar">
-      <div class="bar-fill {% if role.percent >= 70 %}{% elif role.percent >= 40 %}mid{% else %}low{% endif %}"
-           style="width: {{ role.percent }}%"></div>
+  <div class="card role-card">
+    <div class="ring-head">
+      {{ ring(role.percent, "md") }}
+      <div class="job-title">
+        <h3>{{ role.title }}</h3>
+        <span class="muted">{{ role.done }} of {{ role.total }} skills</span>
+      </div>
     </div>
-    <p class="muted">{{ role.done }} of {{ role.total }} skills &middot; {{ role.percent }}%</p>
-    <a class="btn btn-small" href="{{ url_for('roadmap_detail', slug=role.slug) }}">View roadmap</a>
+    <p class="muted">{{ role.description }}</p>
+    <a class="btn btn-small" href="{{ url_for('roadmap_detail', slug=role.slug, resume=selected_id, learned=(1 if include_learned else 0)) }}">View roadmap</a>
   </div>
   {% endfor %}
 </div>

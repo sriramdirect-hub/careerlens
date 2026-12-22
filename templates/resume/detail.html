@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_macros.html" import ring %}
 {% block content %}
 <div class="card">
   <h2>{{ resume.filename.split('_', 1)[-1] }}</h2>
@@ -18,6 +19,7 @@
       <a class="btn" href="{{ url_for('resume_matches', resume_id=resume.id) }}">See matching jobs</a>
     {% endif %}
     <a class="btn" href="{{ url_for('check_job', resume_id=resume.id) }}">Check a job posting</a>
+    <a class="btn" href="{{ url_for('interview_prep', resume_id=resume.id) }}">Interview prep</a>
     <a class="btn" href="{{ url_for('resume_report', resume_id=resume.id) }}">Download PDF report</a>
     <a class="btn btn-outline" href="{{ url_for('dashboard') }}">Back to dashboard</a>
     <form class="inline-form" method="post"
@@ -29,16 +31,12 @@
 </div>
 
 <div class="card">
-  <div class="job-header">
+  <div class="score-head">
+    {{ ring(feedback.score, "lg", text=feedback.score, sub="/100") }}
     <div>
       <h3>Resume score</h3>
-      <span class="muted">How complete and recruiter-friendly your resume looks</span>
+      <p class="muted">How complete and recruiter-friendly your resume looks.</p>
     </div>
-    <div class="percent">{{ feedback.score }}/100</div>
-  </div>
-  <div class="bar">
-    <div class="bar-fill {% if feedback.score >= 80 %}{% elif feedback.score >= 50 %}mid{% else %}low{% endif %}"
-         style="width: {{ feedback.score }}%"></div>
   </div>
 
   <ul class="check-list">

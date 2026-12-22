@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card error-card">
+  <div class="error-code">{{ code }}</div>
+  <h2>{{ title }}</h2>
+  <p class="muted">{{ message }}</p>
+  <div class="actions" style="justify-content: center;">
+    <a class="btn" href="{{ url_for('index') }}">Go to the home page</a>
+    <button type="button" class="btn btn-outline" onclick="history.back()">Go back</button>
+  </div>
+</div>
+{% endblock %}

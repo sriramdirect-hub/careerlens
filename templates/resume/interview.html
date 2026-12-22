@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Interview prep</h2>
+<p class="muted">Resume: {{ resume.filename.split('_', 1)[-1] }} &middot; {{ total }} questions based on your skills</p>
+
+<div class="card practice-card">
+  <div class="stat-label">Practice mode</div>
+  <p class="practice-question" id="practiceQuestion">Press the button to get a random question.</p>
+  <div class="actions">
+    <button type="button" class="btn" id="practiceBtn">Give me a question</button>
+    <span class="tag" id="practiceSkill" hidden></span>
+  </div>
+  <p class="muted">Say your answer out loud, then think about how to improve it. Interviewers like short, real examples from your own projects.</p>
+</div>
+
+<div class="actions" style="margin-bottom: 14px;">
+  <button type="button" class="btn btn-outline btn-small" id="expandAll">Expand all</button>
+  <button type="button" class="btn btn-outline btn-small" id="collapseAll">Collapse all</button>
+</div>
+
+<details class="card skill-details" open>
+  <summary><span>General questions</span><span class="muted">{{ general | length }} questions</span></summary>
+  <ol class="question-list">
+    {% for q in general %}<li>{{ q }}</li>{% endfor %}
+  </ol>
+</details>
+
+{% for section in sections %}
+<details class="card skill-details">
+  <summary>
+    <span>{{ section.skill }}{% if section.learned_only %} <span class="tag good">marked as learned</span>{% endif %}</span>
+    <span class="muted">{{ section.questions | length }} questions</span>
+  </summary>
+  <ol class="question-list">
+    {% for q in section.questions %}<li>{{ q }}</li>{% endfor %}
+  </ol>
+</details>
+{% else %}
+<div class="card"><p class="muted">No skills were found in this resume yet, so only the general questions are shown.</p></div>
+{% endfor %}
+
+<a class="btn btn-outline" href="{{ url_for('resume_detail', resume_id=resume.id) }}">Back to skills</a>
+
+<script>
+  const practice = {{ practice | tojson }};
+  const questionBox = document.getElementById("practiceQuestion");
+  const skillTag = document.getElementById("practiceSkill");
+  let lastIndex = -1;
+
+  document.getElementById("practiceBtn").addEventListener("click", function () {
+    if (!practice.length) return;
+    let i = Math.floor(Math.random() * practice.length);
+    if (practice.length > 1 && i === lastIndex) i = (i + 1) % practice.length;  // never repeat straight away
+    lastIndex = i;
+    questionBox.textContent = practice[i].question;
+    skillTag.textContent = practice[i].skill;
+    skillTag.hidden = false;
+    this.textContent = "Another question";
+  });
+
+  function setAll(open) {
+    document.querySelectorAll("details.skill-details").forEach(d => { d.open = open; });
+  }
+  document.getElementById("expandAll").addEventListener("click", () => setAll(true));
+  document.getElementById("collapseAll").addEventListener("click", () => setAll(false));
+</script>
+{% endblock %}

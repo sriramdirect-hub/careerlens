@@ -1,20 +1,32 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CareerLens</title>
+  <script>
+    /* Pick the saved theme, or the computer's preference, before the page paints */
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem("theme"); } catch (e) {}
+      if (!theme) {
+        theme = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
   <nav class="navbar">
     <a class="brand" href="{{ url_for('index') }}">CareerLens</a>
-    <div>
+    <div class="nav-links">
       {% if session.user_id %}
-        <span class="user">Hi, {{ session.name }}</span>
+        <a class="user" href="{{ url_for('account') }}" title="Account settings">Hi, {{ session.name }}</a>
         <a href="{{ url_for('dashboard') }}">Dashboard</a>
         <a href="{{ url_for('upload_resume') }}">Upload Resume</a>
         <a href="{{ url_for('roadmap_index') }}">Roadmaps</a>
+        <a href="{{ url_for('progress') }}">Progress</a>
         {% if session.is_admin %}
           <a href="{{ url_for('admin_jobs') }}">Manage Jobs</a>
           <a href="{{ url_for('admin_import_jobs') }}">Import Jobs</a>
@@ -24,14 +36,32 @@
         <a href="{{ url_for('login') }}">Login</a>
         <a href="{{ url_for('register') }}">Register</a>
       {% endif %}
+      <button type="button" id="theme-toggle" class="theme-toggle" title="Switch light / dark theme" aria-label="Switch light or dark theme">
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      </button>
     </div>
   </nav>
 
-  <div class="container">
+  <div class="container {% block page_class %}{% endblock %}">
     {% for msg in get_flashed_messages() %}
       <div class="flash">{{ msg }}</div>
     {% endfor %}
     {% block content %}{% endblock %}
   </div>
+
+  <footer class="site-footer">
+    CareerLens &middot; <a href="{{ url_for('privacy') }}">Privacy</a>
+  </footer>
+
+  <script>
+    document.getElementById("theme-toggle").addEventListener("click", function () {
+      var root = document.documentElement;
+      var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      try { localStorage.setItem("theme", next); } catch (e) {}
+      document.dispatchEvent(new CustomEvent("themechange"));
+    });
+  </script>
 </body>
 </html>

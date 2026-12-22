@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Privacy</h2>
+  <p class="muted">CareerLens is a student project. This page explains, in plain words, what it keeps about you.</p>
+
+  <h3>What we store</h3>
+  <ul>
+    <li><strong>Your account:</strong> your name, your email address and a scrambled (hashed) version of your password. We cannot read your password.</li>
+    <li><strong>Your resumes:</strong> the text read from each PDF you upload, and the skills found in it.</li>
+    <li><strong>Your progress:</strong> the skills you mark as learned and the dates you marked them.</li>
+    <li><strong>Password reset links:</strong> stored only as scrambled codes, and they expire after 30 minutes.</li>
+  </ul>
+
+  <h3>What we do not keep</h3>
+  <ul>
+    <li><strong>Your PDF files.</strong> We read the text and delete the file straight away.</li>
+    <li>We do not sell your data, and we do not show adverts.</li>
+  </ul>
+
+  <h3>Cookies and your browser</h3>
+  <ul>
+    <li>A <strong>login cookie</strong> keeps you signed in. It is needed for the site to work.</li>
+    <li>Your <strong>light or dark theme choice</strong> is saved in your own browser and never sent to us.</li>
+  </ul>
+
+  <h3>Your control</h3>
+  <ul>
+    <li>Delete any single resume from the dashboard.</li>
+    <li>Delete your whole account and all of its data at any time from the <a href="{{ url_for('account') if session.user_id else url_for('login') }}">Account</a> page.</li>
+  </ul>
+
+  <p class="muted">Questions about your data? Contact the person who runs this site.</p>
+</div>
+{% endblock %}

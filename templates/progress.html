@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block page_class %}wide{% endblock %}
+{% block content %}
+<h2>My progress</h2>
+<p class="muted">How your resumes and skills have improved over time.</p>
+
+{% if not entries %}
+<div class="card">
+  <h3>Nothing to show yet</h3>
+  <p class="muted">Upload a resume and CareerLens will start tracking your resume score and job matches. Upload an improved version later to see your progress.</p>
+  <a class="btn" href="{{ url_for('upload_resume') }}">Upload a resume</a>
+</div>
+{% else %}
+{% set latest = entries[-1] %}
+<div class="stat-grid">
+  <div class="card stat-card">
+    <div class="stat-label">Resume score</div>
+    <div class="stat-main"><div class="big-number">{{ latest.score }}</div><div class="muted">out of 100</div></div>
+    {% if deltas %}<div><span class="delta {{ deltas.score.kind }}">{{ deltas.score.arrow }} {{ deltas.score.value | abs }}</span> <span class="muted">since your first upload</span></div>
+    {% else %}<div class="muted">Upload another version to see your change.</div>{% endif %}
+  </div>
+
+  <div class="card stat-card">
+    <div class="stat-label">Best job match</div>
+    <div class="stat-main"><div class="big-number">{{ latest.best }}%</div><div class="muted">{{ latest.best_title }}</div></div>
+    {% if deltas %}<div><span class="delta {{ deltas.best.kind }}">{{ deltas.best.arrow }} {{ deltas.best.value | abs }}</span> <span class="muted">points since your first upload</span></div>
+    {% else %}<div class="muted">Based on today's job list.</div>{% endif %}
+  </div>
+
+  <div class="card stat-card">
+    <div class="stat-label">Skills found</div>
+    <div class="stat-main"><div class="big-number">{{ latest.skill_count }}</div><div class="muted">in your latest resume</div></div>
+    {% if deltas %}<div><span class="delta {{ deltas.skills.kind }}">{{ deltas.skills.arrow }} {{ deltas.skills.value | abs }}</span> <span class="muted">since your first upload</span></div>
+    {% else %}<div class="muted">&nbsp;</div>{% endif %}
+  </div>
+
+  <div class="card stat-card">
+    <div class="stat-label">Skills learned</div>
+    <div class="stat-main"><div class="big-number">{{ learned_list | length }}</div><div class="muted">marked as learned</div></div>
+    <div class="muted">{% if learned_list %}Latest: {{ learned_list[0].skill }}{% else %}Mark skills as learned on the job matches page.{% endif %}</div>
+  </div>
+</div>
+
+<div class="chart-row">
+  <div class="card">
+    <h3>Resume score and best match</h3>
+    <p class="muted">One point per upload, oldest on the left.</p>
+    <div class="chart-box"><canvas id="uploadChart"></canvas></div>
+  </div>
+  <div class="card">
+    <h3>Skills learned over time</h3>
+    <p class="muted">Running total, by day.</p>
+    {% if learned_labels %}
+    <div class="chart-box"><canvas id="learnedChart"></canvas></div>
+    {% else %}
+    <p class="muted">You have not marked any skills as learned yet. When you do, your progress appears here.</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="two-col">
+  <div class="card">
+    <h3>Your uploads</h3>
+    <table class="data-table">
+      <thead><tr><th>Date</th><th>Resume</th><th>Score</th><th>Skills</th><th>Best match</th></tr></thead>
+      <tbody>
+        {% for e in entries | reverse %}
+        <tr>
+          <td>{{ e.date }}</td>
+          <td><a href="{{ url_for('resume_detail', resume_id=e.id) }}">{{ e.name }}</a></td>
+          <td>{{ e.score }}</td>
+          <td>{{ e.skill_count }}</td>
+          <td>{{ e.best }}%</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <h3>Skills you learned</h3>
+    {% if learned_list %}
+    <ul class="resume-list">
+      {% for item in learned_list[:10] %}
+      <li><strong>{{ item.skill }}</strong><span class="muted">{{ item.date }}</span></li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="muted">Nothing yet.</p>
+    {% endif %}
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+  const labels = {{ entries | map(attribute='label') | list | tojson }};
+  const names = {{ entries | map(attribute='name') | list | tojson }};
+  const scores = {{ entries | map(attribute='score') | list | tojson }};
+  const bests = {{ entries | map(attribute='best') | list | tojson }};
+  const learnedLabels = {{ learned_labels | tojson }};
+  const learnedTotals = {{ learned_totals | tojson }};
+
+  function cssVar(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  let charts = [];
+
+  function drawCharts() {
+    if (!window.Chart) return;
+    charts.forEach(c => c.destroy());
+    charts = [];
+    Chart.defaults.font.size = 11;
+    Chart.defaults.color = cssVar("--muted");
+    const grid = cssVar("--border");
+
+    const uploadCanvas = document.getElementById("uploadChart");
+    if (uploadCanvas) {
+      charts.push(new Chart(uploadCanvas, {
+        type: "line",
+        data: {
+          labels: labels,
+          datasets: [
+            { label: "Resume score", data: scores, borderColor: "#3b82f6", backgroundColor: "rgba(59,130,246,0.15)", fill: true, tension: 0.3, pointRadius: 4 },
+            { label: "Best job match %", data: bests, borderColor: "#22c55e", backgroundColor: "#22c55e", fill: false, tension: 0.3, pointRadius: 4 }
+          ]
+        },
+        options: {
+          maintainAspectRatio: false,
+          scales: { y: { min: 0, max: 100, grid: { color: grid } }, x: { grid: { color: grid } } },
+          plugins: {
+            legend: { position: "bottom", labels: { usePointStyle: true, boxWidth: 8 } },
+            tooltip: { callbacks: { title: items => names[items[0].dataIndex] } }
+          }
+        }
+      }));
+    }
+
+    const learnedCanvas = document.getElementById("learnedChart");
+    if (learnedCanvas) {
+      charts.push(new Chart(learnedCanvas, {
+        type: "line",
+        data: {
+          labels: learnedLabels,
+          datasets: [{ label: "Skills learned", data: learnedTotals, borderColor: "#8b5cf6", backgroundColor: "rgba(139,92,246,0.15)", fill: true, stepped: true, pointRadius: 4 }]
+        },
+        options: {
+          maintainAspectRatio: false,
+          scales: { y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: grid } }, x: { grid: { color: grid } } },
+          plugins: { legend: { display: false } }
+        }
+      }));
+    }
+  }
+
+  drawCharts();
+  document.addEventListener("themechange", drawCharts);
+</script>
+{% endif %}
+{% endblock %}

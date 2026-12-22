@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_macros.html" import ring %}
 {% block content %}
 <h2>Check a job posting</h2>
 <p class="muted">Resume: {{ resume.filename.split('_', 1)[-1] }}</p>
@@ -16,19 +17,14 @@
 
 {% if result %}
 <div class="card">
-  <div class="job-header">
+  <div class="score-head">
+    {{ ring(result.percent, "lg") }}
     <div>
       <h3>{{ result.title }}</h3>
-      <span class="muted">{{ result.matched | length }} of {{ result.matched | length + result.missing | length }} required skills found in your profile</span>
+      <p class="muted">{{ result.matched | length }} of {{ result.matched | length + result.missing | length }} required skills found in your profile</p>
+      <p class="muted">Skills match: {{ result.skill_percent }}% &middot; Resume text similarity: {{ result.similarity_percent }}%</p>
     </div>
-    <div class="percent">{{ result.percent }}%</div>
   </div>
-
-  <div class="bar">
-    <div class="bar-fill {% if result.percent >= 70 %}{% elif result.percent >= 40 %}mid{% else %}low{% endif %}"
-         style="width: {{ result.percent }}%"></div>
-  </div>
-  <p class="muted">Skills match: {{ result.skill_percent }}% &middot; Resume text similarity: {{ result.similarity_percent }}%</p>
 
   <div class="section-label">Skills you have</div>
   <div class="tags">
@@ -42,6 +38,32 @@
     {% else %}<span class="muted">Nothing. You match every skill!</span>{% endfor %}
   </div>
 </div>
+
+{% if ats and ats.total %}
+<div class="card">
+  <div class="score-head">
+    {{ ring(ats.coverage, "md") }}
+    <div>
+      <h3>ATS keyword check</h3>
+      <p class="muted">{{ ats.found | length }} of {{ ats.total }} important keywords from this posting appear in your resume. Many companies use software that filters resumes by keywords, so matching the posting's wording helps.</p>
+    </div>
+  </div>
+
+  <div class="section-label">Keywords in your resume</div>
+  <div class="tags">
+    {% for k in ats.found %}<span class="tag good">{{ k }}</span>
+    {% else %}<span class="muted">None of them yet</span>{% endfor %}
+  </div>
+
+  <div class="section-label">Keywords missing</div>
+  <div class="tags">
+    {% for k in ats.missing %}<span class="tag bad">{{ k }}</span>
+    {% else %}<span class="muted">Nothing is missing. Great!</span>{% endfor %}
+  </div>
+
+  <p class="muted">Tip: add a missing keyword only where it honestly describes your experience, for example in your skills section or a project description. This is a simple estimate, because every employer's system works differently.</p>
+</div>
+{% endif %}
 
 {% if recommendations %}
 <div class="card">

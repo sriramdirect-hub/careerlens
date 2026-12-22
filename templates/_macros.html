@@ -1,0 +1,6 @@
+{# A circular percentage. size is sm, md or lg. #}
+{% macro ring(percent, size="md", text=none, sub=none) -%}
+<div class="ring ring-{{ size }} {% if percent >= 70 %}high{% elif percent >= 40 %}mid{% else %}low{% endif %}" style="--p: {{ percent }}" role="img" aria-label="{{ percent }} percent">
+  <span>{% if text is not none %}{{ text }}{% else %}{{ percent }}%{% endif %}{% if sub %}<small>{{ sub }}</small>{% endif %}</span>
+</div>
+{%- endmacro %}

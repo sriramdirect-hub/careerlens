@@ -1,15 +1,19 @@
 {% extends "base.html" %}
+{% from "_macros.html" import ring %}
 {% block content %}
+{% include "roadmap/_selector.html" %}
+
 <div class="card">
-  <h2>{{ role.title }} roadmap</h2>
-  <p class="muted">{{ role.description }}</p>
-  <div class="job-header">
-    <span class="muted">{{ done }} of {{ total }} skills done</span>
-    <div class="percent">{{ percent }}%</div>
-  </div>
-  <div class="bar">
-    <div class="bar-fill {% if percent >= 70 %}{% elif percent >= 40 %}mid{% else %}low{% endif %}"
-         style="width: {{ percent }}%"></div>
+  <div class="score-head">
+    {{ ring(percent, "lg") }}
+    <div>
+      <h2>{{ role.title }} roadmap</h2>
+      <p class="muted">{{ role.description }}</p>
+      {% if selected %}
+      <p class="muted">Based on <strong>{{ selected.filename.split('_', 1)[-1] }}</strong>{% if include_learned %} plus the skills you marked as learned{% else %} only{% endif %}.</p>
+      {% endif %}
+      <p class="muted">{{ done }} of {{ total }} skills done</p>
+    </div>
   </div>
 </div>
 
@@ -21,6 +25,7 @@
         <span class="step-num">{% if step.done %}&#10003;{% else %}{{ step.number }}{% endif %}</span>
         <strong class="step-name">{{ step.skill }}</strong>
         {% if step.next %}<span class="tag">Learn this next</span>{% endif %}
+        {% if step.learned_only %}<span class="tag good">marked as learned</span>{% endif %}
         {% if not step.done %}
         <div class="step-links">
           <a href="{{ step.video }}" target="_blank" rel="noopener">Watch tutorials</a> &middot;
@@ -30,7 +35,7 @@
       </div>
       {% if step.done %}
         <span class="muted">Done</span>
-      {% else %}
+      {% elif include_learned %}
         <form class="inline-form" method="post" action="{{ url_for('mark_learned') }}">
           <input type="hidden" name="skill" value="{{ step.skill }}">
           <button type="submit" class="btn btn-small">I learned this</button>
@@ -39,7 +44,10 @@
     </li>
     {% endfor %}
   </ul>
+  {% if not include_learned %}
+  <p class="muted">The &ldquo;I learned this&rdquo; buttons are hidden while learned skills are not counted. Tick the box above to use them.</p>
+  {% endif %}
 </div>
 
-<a class="btn btn-outline" href="{{ url_for('roadmap_index') }}">All roadmaps</a>
+<a class="btn btn-outline" href="{{ url_for('roadmap_index', resume=selected_id, learned=(1 if include_learned else 0)) }}">All roadmaps</a>
 {% endblock %}
