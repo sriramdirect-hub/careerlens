@@ -20,9 +20,9 @@ Built with Flask, MySQL, spaCy and scikit-learn.
 |---|---|
 | ![Roadmap](docs/screenshots/roadmap.png) | ![Report](docs/screenshots/report.png) |
 
-**Interview prep with model answers**
-
-![Interview prep](docs/screenshots/interview.png)
+| Progress tracking | Interview prep |
+|---|---|
+| ![Progress](docs/screenshots/progress.png) | ![Interview prep](docs/screenshots/interview.png) |
 
 ## Features
 
@@ -178,4 +178,4 @@ pytest
 ## Author
 
 Built by **Sriram C.**, B.Sc. Information Technology student.
-[GitHub](https://github.com/sriramdirect-hub) · [LinkedIn](www.linkedin.com/in/sriram-dev-7b4024457)
+[GitHub](https://github.com/sriramdirect-hub) · [LinkedIn](https://www.linkedin.com/in/sriram-dev-7b4024457)
