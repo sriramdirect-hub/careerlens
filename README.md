@@ -4,8 +4,6 @@
 
 Built with Flask, MySQL, spaCy and scikit-learn.
 
-> **Live demo:** _add your link here after deployment_
-
 ## Screenshots
 
 | Dashboard | Resume score |
@@ -62,24 +60,18 @@ Built with Flask, MySQL, spaCy and scikit-learn.
 
 ```
 CareerLens/
-├── app.py                  # main routes: auth, resumes, matching
-├── config.py               # settings read from .env
-├── features/               # self-registering feature modules
-│   ├── job_check.py        # check a pasted job posting
-│   ├── job_import.py       # admin CSV import
-│   ├── roadmap.py          # career roadmaps
-│   ├── report.py           # PDF report
-│   ├── password_reset.py   # forgot / reset password
-│   └── security.py         # CSRF protection
-├── modules/
-│   ├── resume_parser/      # PDF text extraction
-│   ├── skill_extractor/    # spaCy skill detection
-│   ├── job_matcher/        # scoring
-│   └── recommendation/     # skill gaps, resume feedback, roadmaps
-├── utils/                  # database and login helpers
-├── templates/              # HTML pages
-├── static/                 # CSS
-└── database/schema.sql     # database tables
+├── app.py              # main app and routes
+├── config.py           # settings read from .env
+├── features/           # account, dashboard, job check/import, interview,
+│                       # progress, roadmap, report, password reset, security
+├── modules/            # resume parsing, skill extraction,
+│                       # job matching, recommendations
+├── utils/              # database and login helpers
+├── templates/          # HTML pages
+├── static/css/         # styles
+├── database/schema.sql # database tables
+├── tests/              # automated tests
+└── docs/screenshots/   # README images
 ```
 
 ## Run it on your computer
