@@ -28,10 +28,12 @@ Built with Flask, MySQL, spaCy and scikit-learn.
 - **Job matching:** scores every job from 0 to 100% and shows the skills you have and the skills you are missing.
 - **Skill gap analysis:** shows which missing skills matter most across all jobs, with tutorial and free-course links.
 - **Check any job posting:** paste a job description from any website and compare it with your resume.
+- **ATS keyword check:** shows which important keywords from a job posting appear in your resume and which are missing.
 - **Resume score:** rates a resume out of 100 and gives specific tips, such as adding a LinkedIn link or measurable results.
 - **Progress tracking:** mark skills as learned and watch your match scores rise.
 - **Career roadmaps:** ordered learning paths for 8 roles, with a progress bar for each.
 - **Interview prep:** questions based on your skills, each with a model answer, plus a random-question practice mode.
+- **Light and dark themes:** switch with the button in the navigation bar.
 - **Charts:** match overview and skill-gap charts built with Chart.js.
 - **PDF report:** download your score, skills, top matches and learning plan.
 - **Admin tools:** add, delete and bulk-import jobs from a CSV file.
