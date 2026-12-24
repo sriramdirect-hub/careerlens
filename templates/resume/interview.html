@@ -1,16 +1,18 @@
 {% extends "base.html" %}
 {% block content %}
 <h2>Interview prep</h2>
-<p class="muted">Resume: {{ resume.filename.split('_', 1)[-1] }} &middot; {{ total }} questions based on your skills</p>
+<p class="muted">Resume: {{ resume.filename.split('_', 1)[-1] }} &middot; {{ total }} questions with model answers, based on your skills</p>
 
 <div class="card practice-card">
   <div class="stat-label">Practice mode</div>
-  <p class="practice-question" id="practiceQuestion">Press the button to get a random question.</p>
+  <p class="practice-question" id="practiceQuestion">Press the button to get a random question. Try answering it out loud before you look at the model answer.</p>
+  <div class="practice-answer" id="practiceAnswer" hidden></div>
   <div class="actions">
     <button type="button" class="btn" id="practiceBtn">Give me a question</button>
+    <button type="button" class="btn btn-outline" id="answerBtn" hidden>Show answer</button>
     <span class="tag" id="practiceSkill" hidden></span>
   </div>
-  <p class="muted">Say your answer out loud, then think about how to improve it. Interviewers like short, real examples from your own projects.</p>
+  <p class="muted">The model answers are examples to learn from. Put them in your own words and add a real example from your own projects.</p>
 </div>
 
 <div class="actions" style="margin-bottom: 14px;">
@@ -20,20 +22,30 @@
 
 <details class="card skill-details" open>
   <summary><span>General questions</span><span class="muted">{{ general | length }} questions</span></summary>
-  <ol class="question-list">
-    {% for q in general %}<li>{{ q }}</li>{% endfor %}
-  </ol>
+  <div class="qa-list">
+    {% for item in general %}
+    <details class="qa">
+      <summary>{{ item.q }}</summary>
+      <p class="answer">{{ item.a }}</p>
+    </details>
+    {% endfor %}
+  </div>
 </details>
 
 {% for section in sections %}
 <details class="card skill-details">
   <summary>
     <span>{{ section.skill }}{% if section.learned_only %} <span class="tag good">marked as learned</span>{% endif %}</span>
-    <span class="muted">{{ section.questions | length }} questions</span>
+    <span class="muted">{{ section.pairs | length }} questions</span>
   </summary>
-  <ol class="question-list">
-    {% for q in section.questions %}<li>{{ q }}</li>{% endfor %}
-  </ol>
+  <div class="qa-list">
+    {% for item in section.pairs %}
+    <details class="qa">
+      <summary>{{ item.q }}</summary>
+      <p class="answer">{{ item.a }}</p>
+    </details>
+    {% endfor %}
+  </div>
 </details>
 {% else %}
 <div class="card"><p class="muted">No skills were found in this resume yet, so only the general questions are shown.</p></div>
@@ -44,22 +56,41 @@
 <script>
   const practice = {{ practice | tojson }};
   const questionBox = document.getElementById("practiceQuestion");
+  const answerBox = document.getElementById("practiceAnswer");
+  const answerBtn = document.getElementById("answerBtn");
   const skillTag = document.getElementById("practiceSkill");
   let lastIndex = -1;
+  let current = null;
 
   document.getElementById("practiceBtn").addEventListener("click", function () {
     if (!practice.length) return;
     let i = Math.floor(Math.random() * practice.length);
     if (practice.length > 1 && i === lastIndex) i = (i + 1) % practice.length;  // never repeat straight away
     lastIndex = i;
-    questionBox.textContent = practice[i].question;
-    skillTag.textContent = practice[i].skill;
+    current = practice[i];
+    questionBox.textContent = current.question;
+    skillTag.textContent = current.skill;
     skillTag.hidden = false;
+    answerBox.hidden = true;                 // hide the previous answer
+    answerBtn.textContent = "Show answer";
+    answerBtn.hidden = false;
     this.textContent = "Another question";
   });
 
+  answerBtn.addEventListener("click", function () {
+    if (!current) return;
+    if (answerBox.hidden) {
+      answerBox.textContent = current.answer;
+      answerBox.hidden = false;
+      this.textContent = "Hide answer";
+    } else {
+      answerBox.hidden = true;
+      this.textContent = "Show answer";
+    }
+  });
+
   function setAll(open) {
-    document.querySelectorAll("details.skill-details").forEach(d => { d.open = open; });
+    document.querySelectorAll("details").forEach(d => { d.open = open; });
   }
   document.getElementById("expandAll").addEventListener("click", () => setAll(true));
   document.getElementById("collapseAll").addEventListener("click", () => setAll(false));

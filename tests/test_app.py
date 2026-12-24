@@ -204,6 +204,7 @@ def test_progress_and_interview_pages_work(client, signup, upload, seed_jobs):
     rid = resume_ids(client)[0]
     interview = client.get(f"/resume/{rid}/interview").get_data(as_text=True)
     assert "Practice mode" in interview and "General questions" in interview
+    assert "Show answer" in interview and 'class="answer"' in interview     # model answers are on the page
 
 
 def test_the_pdf_report_downloads(client, signup, upload, seed_jobs):

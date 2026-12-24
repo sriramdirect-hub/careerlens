@@ -20,6 +20,10 @@ Built with Flask, MySQL, spaCy and scikit-learn.
 |---|---|
 | ![Roadmap](docs/screenshots/roadmap.png) | ![Report](docs/screenshots/report.png) |
 
+**Interview prep with model answers**
+
+![Interview prep](docs/screenshots/interview.png)
+
 ## Features
 
 - **Resume upload and parsing:** extracts text from PDF resumes and detects 60+ skills, including different spellings such as `JS`, `nodejs`, `Postgres`, `sklearn` and `MS Excel`.
@@ -29,6 +33,7 @@ Built with Flask, MySQL, spaCy and scikit-learn.
 - **Resume score:** rates a resume out of 100 and gives specific tips, such as adding a LinkedIn link or measurable results.
 - **Progress tracking:** mark skills as learned and watch your match scores rise.
 - **Career roadmaps:** ordered learning paths for 8 roles, with a progress bar for each.
+- **Interview prep:** questions based on your skills, each with a model answer, plus a random-question practice mode.
 - **Charts:** match overview and skill-gap charts built with Chart.js.
 - **PDF report:** download your score, skills, top matches and learning plan.
 - **Admin tools:** add, delete and bulk-import jobs from a CSV file.
@@ -136,6 +141,15 @@ MAIL_PASSWORD=your-16-letter-app-password
 
 Other SMTP services also work through `MAIL_SERVER`, `MAIL_PORT` and `MAIL_FROM`.
 
+## Tests
+
+Tests use a separate `careerlens_test` database and run automatically on GitHub Actions.
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
+
 ## Environment variables
 
 | Variable | Purpose |
@@ -159,7 +173,7 @@ Other SMTP services also work through `MAIL_SERVER`, `MAIL_PORT` and `MAIL_FROM`
 - AI-written resume feedback
 - Real job listings from a jobs API
 - More skills and roles in the roadmaps
-- Automated tests and a CI pipeline
+- Deploying a live demo
 
 ## Author
 

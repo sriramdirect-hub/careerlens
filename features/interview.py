@@ -6,6 +6,10 @@ from utils.skills_db import get_learned_skills
 from modules.recommendation.interview_questions import GENERAL_QUESTIONS, QUESTIONS
 
 
+def _items(pairs):
+    return [{"q": question, "a": answer} for question, answer in pairs]
+
+
 def register(app):
 
     @app.route("/resume/<int:resume_id>/interview")
@@ -29,25 +33,27 @@ def register(app):
             cur.close()
             conn.close()
 
+        general = _items(GENERAL_QUESTIONS)
         sections = []
         for skill in sorted(resume_skills | learned):
             if skill in QUESTIONS:
                 sections.append({
                     "skill": skill,
-                    "questions": QUESTIONS[skill],
+                    "pairs": _items(QUESTIONS[skill]),
                     "learned_only": skill in learned and skill not in resume_skills,
                 })
 
         # Every question in one list, for the "practice mode" button
-        practice = [{"skill": "General", "question": q} for q in GENERAL_QUESTIONS]
+        practice = [{"skill": "General", "question": i["q"], "answer": i["a"]} for i in general]
         for section in sections:
-            practice += [{"skill": section["skill"], "question": q} for q in section["questions"]]
+            practice += [{"skill": section["skill"], "question": i["q"], "answer": i["a"]}
+                         for i in section["pairs"]]
 
         return render_template(
             "resume/interview.html",
             resume=resume,
             sections=sections,
-            general=GENERAL_QUESTIONS,
+            general=general,
             practice=practice,
             total=len(practice),
         )

@@ -148,10 +148,14 @@ def test_ats_check_handles_empty_input():
 
 # ---------- fixed data ----------
 
-def test_every_skill_has_three_interview_questions():
+def test_every_skill_has_three_interview_questions_with_answers():
     assert set(QUESTIONS) == set(SKILLS)
-    assert all(len(q) == 3 and all(q) for q in QUESTIONS.values())
+    for skill, pairs in QUESTIONS.items():
+        assert len(pairs) == 3, skill
+        for question, answer in pairs:
+            assert question.strip() and len(answer) >= 60, (skill, question)
     assert len(GENERAL_QUESTIONS) >= 3
+    assert all(q.strip() and len(a) >= 60 for q, a in GENERAL_QUESTIONS)
 
 
 def test_roadmaps_only_use_known_skills():
