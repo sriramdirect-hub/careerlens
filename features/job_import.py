@@ -83,7 +83,7 @@ def register(app):
                            for k, v in raw_row.items() if k}
                     title = row.get("title", "")[:150]
                     company = row.get("company", "")[:150]
-                    description = row.get("description", "")
+                    description = row.get("description", "")[:15000]
                     skills_text = row.get("skills", "")
 
                     if not title:

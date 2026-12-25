@@ -1,9 +1,12 @@
 import os
 import re
 
-from flask import flash, redirect, request, url_for
+from flask import flash, redirect, request, session, url_for
 from flask_wtf.csrf import CSRFError, CSRFProtect, generate_csrf
 from werkzeug.middleware.proxy_fix import ProxyFix
+
+from utils.auth import password_stamp
+from utils.db import get_connection
 
 # Matches every <form ... method="post" ...> tag in a page
 FORM_RE = re.compile(r'(<form\b[^>]*\bmethod\s*=\s*["\']post["\'][^>]*>)', re.IGNORECASE)
@@ -22,6 +25,26 @@ def register(app):
         app.config["SESSION_COOKIE_SECURE"] = True
 
     CSRFProtect(app)  # rejects every POST that has no valid token
+
+    @app.before_request
+    def check_session():
+        """End logins for deleted accounts or changed passwords, and keep the
+        admin flag up to date."""
+        if request.endpoint == "static" or "user_id" not in session:
+            return
+        conn = get_connection()
+        cur = conn.cursor(dictionary=True)
+        try:
+            cur.execute("SELECT password_hash, is_admin FROM users WHERE id = %s",
+                        (session["user_id"],))
+            user = cur.fetchone()
+        finally:
+            cur.close()
+            conn.close()
+        if not user or session.get("pw") != password_stamp(user["password_hash"]):
+            session.clear()
+        else:
+            session["is_admin"] = bool(user["is_admin"])
 
     @app.errorhandler(CSRFError)
     def handle_csrf_error(error):

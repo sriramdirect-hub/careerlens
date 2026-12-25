@@ -22,8 +22,13 @@ Built with Flask, MySQL, spaCy and scikit-learn.
 |---|---|
 | ![Progress](docs/screenshots/progress.png) | ![Interview prep](docs/screenshots/interview.png) |
 
+| AI feedback | All roadmaps |
+|---|---|
+| ![AI feedback](docs/screenshots/ai-feedback.png) | ![Roadmaps](docs/screenshots/roadmaps.png) |
+
 ## Features
 
+- **AI feedback (optional):** asks Google Gemini for strengths, improvements and better wording. It runs only with your consent, after emails, links and phone numbers are removed.
 - **Resume upload and parsing:** extracts text from PDF resumes and detects 60+ skills, including different spellings such as `JS`, `nodejs`, `Postgres`, `sklearn` and `MS Excel`.
 - **Job matching:** scores every job from 0 to 100% and shows the skills you have and the skills you are missing.
 - **Skill gap analysis:** shows which missing skills matter most across all jobs, with tutorial and free-course links.
@@ -31,13 +36,13 @@ Built with Flask, MySQL, spaCy and scikit-learn.
 - **ATS keyword check:** shows which important keywords from a job posting appear in your resume and which are missing.
 - **Resume score:** rates a resume out of 100 and gives specific tips, such as adding a LinkedIn link or measurable results.
 - **Progress tracking:** mark skills as learned and watch your match scores rise.
-- **Career roadmaps:** ordered learning paths for 8 roles, with a progress bar for each.
+- **Career roadmaps:** ordered learning paths for 11 roles, with a progress bar for each.
 - **Interview prep:** questions based on your skills, each with a model answer, plus a random-question practice mode.
 - **Light and dark themes:** switch with the button in the navigation bar.
 - **Charts:** match overview and skill-gap charts built with Chart.js.
 - **PDF report:** download your score, skills, top matches and learning plan.
 - **Admin tools:** add, delete and bulk-import jobs from a CSV file.
-- **Accounts and security:** registration and login with hashed passwords, CSRF protection on every form, and password reset by email with one-time links that expire after 30 minutes.
+- **Accounts and security:** registration and login with hashed passwords, CSRF protection on every form, and password reset by email with one-time links that expire after 30 minutes. Repeated wrong logins are temporarily blocked, and old sessions end after a password change.
 
 ## How the matching works
 
@@ -104,6 +109,10 @@ DB_PORT=3306
 DB_USER=root
 DB_PASSWORD=your_mysql_password
 DB_NAME=careerlens
+FLASK_DEBUG=1
+# Optional, for AI feedback (key from Google AI Studio)
+GEMINI_API_KEY=
+GEMINI_MODEL=gemini-3.8-flash
 ```
 
 Create a strong `SECRET_KEY` with `python -c "import secrets; print(secrets.token_hex(32))"`.
@@ -152,7 +161,10 @@ pytest
 | `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | MySQL connection |
 | `MAIL_USERNAME`, `MAIL_PASSWORD` | email sending (optional) |
 | `MAIL_SERVER`, `MAIL_PORT`, `MAIL_FROM` | other email providers (optional) |
-| `APP_BASE_URL` | public web address used in reset emails (optional) |
+| `APP_BASE_URL` | public web address used in reset emails (required in production) |
+| `PRODUCTION` | set to `true` on a live site |
+| `GEMINI_API_KEY`, `GEMINI_MODEL` | AI feedback (optional) |
+| `FLASK_DEBUG` | set to `1` for debug mode while developing |
 
 ## What I learned
 
@@ -164,9 +176,8 @@ pytest
 
 ## Ideas for the future
 
-- AI-written resume feedback
 - Real job listings from a jobs API
-- More skills and roles in the roadmaps
+- OCR support for scanned resumes
 - Deploying a live demo
 
 ## Author

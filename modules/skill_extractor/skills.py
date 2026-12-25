@@ -13,6 +13,9 @@ SKILLS = [
     # Concepts
     "Machine Learning", "Deep Learning", "NLP", "Data Analysis",
     "Data Science", "REST API", "OOP", "Agile", "Testing",
+    # Mobile, design, web and security
+    "Flutter", "Dart", "Firebase", "Figma", "Express.js", "Jenkins",
+    "Networking", "Cybersecurity",
     # Soft skills
     "Communication", "Teamwork", "Leadership", "Problem Solving",
 ]

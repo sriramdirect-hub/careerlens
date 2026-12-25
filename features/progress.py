@@ -52,10 +52,11 @@ def register(app):
 
         # One entry per upload: its score, skills and best job match (against today's jobs)
         entries = []
+        learned = {item["skill"] for item in learned_rows}
         for row in rows:
             skills = skills_by_resume.get(row["id"], [])
             text = row["extracted_text"] or ""
-            results = match_jobs(sorted(skills), jobs, text)
+            results = match_jobs(sorted(set(skills) | learned), jobs, text)
             entries.append({
                 "id": row["id"],
                 "name": row["filename"].split("_", 1)[-1],

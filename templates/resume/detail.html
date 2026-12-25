@@ -20,6 +20,7 @@
     {% endif %}
     <a class="btn" href="{{ url_for('check_job', resume_id=resume.id) }}">Check a job posting</a>
     <a class="btn" href="{{ url_for('interview_prep', resume_id=resume.id) }}">Interview prep</a>
+    <a class="btn" href="{{ url_for('ai_feedback', resume_id=resume.id) }}">AI feedback</a>
     <a class="btn" href="{{ url_for('resume_report', resume_id=resume.id) }}">Download PDF report</a>
     <a class="btn btn-outline" href="{{ url_for('dashboard') }}">Back to dashboard</a>
     <form class="inline-form" method="post"

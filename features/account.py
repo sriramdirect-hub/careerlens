@@ -1,7 +1,7 @@
 from flask import flash, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from utils.auth import login_required
+from utils.auth import login_required, password_stamp
 from utils.db import get_connection
 
 
@@ -75,11 +75,13 @@ def register(app):
             elif new == current:
                 flash("Please choose a password different from the current one.")
             else:
+                new_hash = generate_password_hash(new)
                 cur.execute("UPDATE users SET password_hash = %s WHERE id = %s",
-                            (generate_password_hash(new), user["id"]))
+                            (new_hash, user["id"]))
                 # Any unused reset links stop working
                 cur.execute("UPDATE password_resets SET used = 1 WHERE user_id = %s", (user["id"],))
                 conn.commit()
+                session["pw"] = password_stamp(new_hash)  # stay logged in here
                 flash("Your password was changed.")
         finally:
             cur.close()

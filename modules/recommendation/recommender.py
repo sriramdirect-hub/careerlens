@@ -51,7 +51,7 @@ def _passes(label, text, lower):
     if label == "Email address":
         return re.search(r"[\w.+-]+@[\w-]+\.[\w.-]+", text) is not None
     if label == "Phone number":
-        return re.search(r"(\+?\d[\d\s().-]{8,}\d)", text) is not None
+        return re.search(r"\+?\d(?:[\s().-]*\d){9,}", text) is not None
     if label == "LinkedIn or GitHub link":
         return "linkedin.com" in lower or "github.com" in lower
     if label == "Summary section":

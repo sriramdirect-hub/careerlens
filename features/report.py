@@ -12,6 +12,7 @@ from reportlab.platypus import (SimpleDocTemplate, Paragraph, Spacer, Table,
 
 from utils.auth import login_required
 from utils.db import get_connection
+from utils.jobs_db import load_jobs_with_skills
 from utils.skills_db import get_learned_skills
 from modules.job_matcher.matcher import match_jobs
 from modules.recommendation.recommender import recommend_skills, analyze_resume
@@ -39,11 +40,7 @@ def _load(resume_id):
         resume_skills = [row["skill"] for row in cur.fetchall()]
         learned = get_learned_skills(cur, session["user_id"])
 
-        cur.execute("SELECT id, title, company, description FROM jobs")
-        jobs = cur.fetchall()
-        for job in jobs:
-            cur.execute("SELECT skill FROM job_skills WHERE job_id = %s", (job["id"],))
-            job["skills"] = [row["skill"] for row in cur.fetchall()]
+        jobs = load_jobs_with_skills(cur)
     finally:
         cur.close()
         conn.close()
@@ -129,8 +126,10 @@ def _build_pdf(data, user_name):
                 f"<b>{escape(rec['skill'])}</b>: needed by {n} job{'s' if n != 1 else ''} "
                 f"({escape(', '.join(rec['jobs'][:4]))})", body))
             story.append(Spacer(1, 3))
-    else:
+    elif data["results"]:
         story.append(Paragraph("Nothing: you match every skill in the job list.", body))
+    else:
+        story.append(Paragraph("No jobs have been added yet, so there is nothing to compare.", body))
 
     doc.build(story)
     buf.seek(0)

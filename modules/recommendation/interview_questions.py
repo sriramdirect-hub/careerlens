@@ -829,3 +829,78 @@ QUESTIONS = {
         ),
     ],
 }
+
+# Questions for the newer skills
+QUESTIONS.update({'Flutter': [('What is a widget in Flutter?',
+              'A widget is a building block of the interface, such as text, a button or a layout. '
+              'Widgets are nested to form a tree that describes the screen.'),
+             ('What is the difference between StatelessWidget and StatefulWidget?',
+              'A StatelessWidget does not hold changing data. A StatefulWidget keeps state in a '
+              'separate object and rebuilds the screen when setState is called.'),
+             ('What is hot reload?',
+              'Hot reload puts changed code into the running app in seconds while usually keeping '
+              'its current state, which makes building screens much faster.')],
+ 'Dart': [('What is null safety in Dart?',
+           'Variables cannot be null unless their type ends with a question mark. This lets the '
+           'compiler catch many null errors before the app runs.'),
+          ('What is the difference between final and const?',
+           'A final variable is assigned once, possibly while the program runs. A const value must '
+           'already be known when the program is compiled.'),
+          ('How does Dart handle asynchronous work?',
+           'It uses Future for a value that arrives later and Stream for a series of values, with '
+           'async and await to write the code in a readable way.')],
+ 'Firebase': [('What is Firebase?',
+               'Firebase is a Google platform that gives apps ready services such as '
+               'authentication, databases, file storage, hosting and notifications.'),
+              ('What is Cloud Firestore?',
+               'Firestore is a NoSQL database that stores documents inside collections and can '
+               'send live updates to the apps that are listening for changes.'),
+              ('Why are Firebase security rules important?',
+               'They decide who can read or write data. Without strict rules, anyone who reaches '
+               'the project could view or change information belonging to others.')],
+ 'Figma': [('What is a component in Figma?',
+            'A component is a reusable design element, such as a button. Changing the main '
+            'component updates its instances, which keeps screens consistent.'),
+           ('What is Auto Layout?',
+            'Auto Layout arranges items in a frame with set spacing and padding, so the design '
+            'adjusts when text or content changes size.'),
+           ('What is prototyping?',
+            'Prototyping links screens with clicks and transitions so that people can try the flow '
+            'and give feedback before any code is written.')],
+ 'Express.js': [('What is Express.js?',
+                 'Express is a small web framework for Node.js used to define routes, handle '
+                 'requests and send responses when building websites and APIs.'),
+                ('What is middleware?',
+                 'Middleware is a function that runs between the request and the response. It can '
+                 'log, check login, read the body or pass control to the next step.'),
+                ('How do you handle errors in Express?',
+                 'Define an error middleware with four arguments after the routes, pass errors to '
+                 'it with next, and return a safe message with a suitable status code.')],
+ 'Jenkins': [('What is Jenkins?',
+              'Jenkins is an open-source automation server used to build, test and deploy software '
+              'automatically whenever the code changes.'),
+             ('What is a Jenkins pipeline?',
+              'A pipeline describes the stages such as build, test and deploy as code, usually in '
+              'a Jenkinsfile kept in the same repository as the project.'),
+             ('What is continuous integration?',
+              'Developers merge their work often, and every change is built and tested '
+              'automatically so that problems are found early and are easier to fix.')],
+ 'Networking': [('What is the difference between TCP and UDP?',
+                 'TCP makes a connection and delivers data reliably and in order. UDP sends '
+                 'without these guarantees, which is faster and suits live audio or games.'),
+                ('What is DNS?',
+                 'The Domain Name System translates a name such as a website address into the IP '
+                 'address that computers use to find the server.'),
+                ('What is an IP address?',
+                 'It is a number that identifies a device on a network so data can be sent to it. '
+                 'IPv4 uses 32 bits and IPv6 uses 128 bits.')],
+ 'Cybersecurity': [('What is SQL injection and how do you prevent it?',
+                    'Attacker input changes the meaning of a database query. Prevent it with '
+                    'parameterized queries, input validation and limited database permissions.'),
+                   ('What is the difference between hashing and encryption?',
+                    'Hashing is one-way and is used to check passwords. Encryption can be reversed '
+                    'with the right key and is used to keep data secret.'),
+                   ('What is phishing?',
+                    'Phishing is a fake message or website that tricks people into giving '
+                    'passwords or running harmful files. Training and two-factor login reduce the '
+                    'risk.')]})

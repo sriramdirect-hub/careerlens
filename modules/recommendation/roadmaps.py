@@ -48,4 +48,19 @@ ROADMAPS = {
         "skills": ["Java", "OOP", "SQL", "MySQL", "Spring Boot",
                    "REST API", "Git", "Testing"],
     },
+    "mobile-developer": {
+        "title": "Mobile App Developer",
+        "description": "Build apps for Android and iOS phones.",
+        "skills": ["Git", "Dart", "Flutter", "REST API", "Firebase", "SQLite"],
+    },
+    "ui-developer": {
+        "title": "UI Designer and Developer",
+        "description": "Design screens and turn them into web pages.",
+        "skills": ["Figma", "HTML", "CSS", "JavaScript", "Communication"],
+    },
+    "cybersecurity-analyst": {
+        "title": "Cybersecurity Analyst",
+        "description": "Protect systems and networks from attacks.",
+        "skills": ["Networking", "Linux", "Python", "SQL", "Git", "Cybersecurity"],
+    },
 }

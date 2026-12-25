@@ -1,14 +1,14 @@
 import os
+import time
 import uuid
 
 from flask import (Flask, render_template, request, redirect,
                    url_for, session, flash)
 from werkzeug.security import generate_password_hash, check_password_hash
-from werkzeug.utils import secure_filename
 
 from config import Config
 from utils.db import get_connection
-from utils.auth import login_required, admin_required
+from utils.auth import login_required, admin_required, password_stamp
 from utils.skills_db import get_learned_skills
 from utils.jobs_db import load_jobs_with_skills
 from features import register_all
@@ -28,6 +28,19 @@ def allowed_file(filename):
         filename.rsplit(".", 1)[1].lower() in Config.ALLOWED_EXTENSIONS
 
 
+MAX_FAILED_LOGINS = 5
+LOCK_SECONDS = 15 * 60
+_failed_logins = {}  # kept in memory, so it resets when the app restarts
+
+
+def display_name(filename):
+    """A safe, short name to show. Keeps Tamil and other non-English letters."""
+    name = os.path.basename(filename.replace("\\", "/"))
+    stem = os.path.splitext(name)[0]
+    stem = "".join(c for c in stem if c.isprintable()).strip()[:80]
+    return f"{stem or 'resume'}.pdf"
+
+
 @app.route("/")
 def index():
     return redirect(url_for("dashboard") if "user_id" in session else url_for("login"))
@@ -42,6 +55,10 @@ def register():
 
         if not name or not email or len(password) < 6:
             flash("Fill all fields (password min 6 characters).")
+            return render_template("auth/register.html")
+
+        if len(name) > 100 or len(email) > 150:
+            flash("Name (max 100) or email (max 150) is too long.")
             return render_template("auth/register.html")
 
         conn = get_connection()
@@ -70,6 +87,13 @@ def login():
         email = request.form["email"].strip().lower()
         password = request.form["password"]
 
+        key = (request.remote_addr, email)
+        now = time.time()
+        recent = [t for t in _failed_logins.get(key, []) if now - t < LOCK_SECONDS]
+        if len(recent) >= MAX_FAILED_LOGINS:
+            flash("Too many wrong attempts. Please try again in 15 minutes.")
+            return render_template("auth/login.html")
+
         conn = get_connection()
         cur = conn.cursor(dictionary=True)
         try:
@@ -80,10 +104,14 @@ def login():
             conn.close()
 
         if user and check_password_hash(user["password_hash"], password):
+            _failed_logins.pop(key, None)
+            session.clear()
             session["user_id"] = user["id"]
+            session["pw"] = password_stamp(user["password_hash"])
             session["name"] = user["name"]
             session["is_admin"] = bool(user.get("is_admin"))
             return redirect(url_for("dashboard"))
+        _failed_logins[key] = recent + [now]
         flash("Invalid email or password.")
     return render_template("auth/login.html")
 
@@ -122,12 +150,16 @@ def upload_resume():
             flash("Please upload a PDF file.")
             return render_template("resume/upload.html")
 
-        original = secure_filename(file.filename)
-        stored = f"{uuid.uuid4().hex}_{original}"
-        path = os.path.join(Config.UPLOAD_FOLDER, stored)
+        stored = f"{uuid.uuid4().hex}_{display_name(file.filename)}"
+        # A short random name on disk; the file is deleted after reading
+        path = os.path.join(Config.UPLOAD_FOLDER, f"{uuid.uuid4().hex}.pdf")
         file.save(path)
 
         text = extract_text_from_pdf(path)
+        if not text.strip():
+            flash("No text could be read from this PDF, so it was not saved. "
+                  "Scanned or damaged files are not supported.")
+            return redirect(url_for("upload_resume"))
 
         conn = get_connection()
         cur = conn.cursor()
@@ -314,9 +346,9 @@ def admin_jobs():
 @app.route("/admin/jobs/add", methods=["POST"])
 @admin_required
 def admin_add_job():
-    title = request.form.get("title", "").strip()
-    company = request.form.get("company", "").strip()
-    description = request.form.get("description", "").strip()
+    title = request.form.get("title", "").strip()[:150]
+    company = request.form.get("company", "").strip()[:150]
+    description = request.form.get("description", "").strip()[:15000]
     chosen = [s for s in request.form.getlist("skills") if s in SKILLS]
 
     if not title or not chosen:
@@ -364,4 +396,4 @@ register_all(app)
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=os.getenv("FLASK_DEBUG") == "1")

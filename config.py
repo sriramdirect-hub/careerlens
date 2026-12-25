@@ -1,4 +1,5 @@
 import os
+import secrets
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -29,8 +30,17 @@ if _flag("DB_SSL"):
     })
 
 
+_secret = os.getenv("SECRET_KEY", "").strip()
+if _secret in ("", "dev-key"):
+    if _flag("PRODUCTION"):
+        raise RuntimeError("Set SECRET_KEY before running in production.")
+    _secret = secrets.token_hex(32)  # local use: logins reset when the app restarts
+if _flag("PRODUCTION") and not os.getenv("APP_BASE_URL", "").strip():
+    raise RuntimeError("Set APP_BASE_URL to your site's address before running in production.")
+
+
 class Config:
-    SECRET_KEY = os.getenv("SECRET_KEY", "dev-key")
+    SECRET_KEY = _secret
     UPLOAD_FOLDER = os.path.join(BASE_DIR, "static", "uploads")
     MAX_CONTENT_LENGTH = 5 * 1024 * 1024  # 5 MB
     ALLOWED_EXTENSIONS = {"pdf"}

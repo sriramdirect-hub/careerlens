@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>AI feedback</h2>
+<p class="muted">Resume: {{ resume.filename.split('_', 1)[-1] }}</p>
+
+<div class="card">
+  <form method="post">
+    <label>Target role (optional)</label>
+    <input type="text" name="role" value="{{ role }}" maxlength="100" placeholder="e.g. Python Developer">
+    <label class="check-inline">
+      <input type="checkbox" name="consent" value="yes" required>
+      Send my resume text to Google Gemini. Emails, links and phone numbers are removed first,
+      but my name and other details may be included.
+    </label>
+    <p><button type="submit" class="btn">Get AI feedback</button></p>
+  </form>
+</div>
+
+{% if feedback %}
+<div class="card">
+  <div style="white-space: pre-wrap;">{{ feedback }}</div>
+  <p class="muted">AI can make mistakes. Only add changes that are true about you.</p>
+</div>
+{% endif %}
+
+<a class="btn btn-outline" href="{{ url_for('resume_detail', resume_id=resume.id) }}">Back to skills</a>
+{% endblock %}

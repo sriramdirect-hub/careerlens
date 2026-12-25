@@ -52,6 +52,9 @@ ALIASES = {
     "springboot": "Spring Boot",
     "spring-boot": "Spring Boot",
     "github actions": "GitHub",
+    "expressjs": "Express.js",
+    "cyber security": "Cybersecurity",
+    "computer networks": "Networking",
 }
 
 try:
@@ -91,9 +94,16 @@ def _extract_with_spacy(text):
     return [s for s in SKILLS if s in found]
 
 
+# Skills whose names are also everyday words need a closer look
+AMBIGUOUS = {
+    "C": r"(?<![\w+#.])(?<![Gg]rade )(?<![Ss]ection )(?<![Cc]lass )C(?![\w+#])",
+    "Swift": r"\bSwift\b(?!\s+(?:delivery|response|action|service))",
+    "Excel": r"(?i:\b(?:ms|microsoft)\s+excel\b)|\b(?:Excel|EXCEL)\b(?!\s+at\b)",
+}
+
+
 def extract_skills(text):
     if not text:
         return []
-    if _USE_SPACY:
-        return _extract_with_spacy(text)
-    return _extract_with_regex(text)
+    found = _extract_with_spacy(text) if _USE_SPACY else _extract_with_regex(text)
+    return [s for s in found if s not in AMBIGUOUS or re.search(AMBIGUOUS[s], text)]
